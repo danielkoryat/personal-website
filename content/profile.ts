@@ -188,7 +188,7 @@ export const projects: Project[] = [
       "Users add their own free API key, stored encrypted. When a free tier's limit runs out, the book pauses and continues when the limit resets.",
     ],
     image: "/images/project-pdf2epub",
-    imageAlt: "pdf2epub home page: Turn your PDF books into e-books, with sign-in and guest options",
+    imageAlt: "pdf2epub home page: a scanned Hebrew page turning into an e-reader page, with sign-in and guest options",
     tags: ["Python", "FastAPI", "Docling", "Tesseract", "Docker"],
     live: "https://pdf2epub.danielkoryat.com/",
     code: "https://github.com/danielkoryat/pdf2epub",
