@@ -1,28 +1,10 @@
 import { ImageResponse } from "next/og";
-import { getSiteConfig } from "@/lib/utils";
 
-export const alt = "Daniel Koryat — Backend Developer & AWS Cloud Specialist";
+export const alt = "Daniel Koryat, Backend Engineer building production AI systems";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/**
- * Generated link-preview card at the correct 1200×630 aspect ratio. The
- * previous setup declared those dimensions but pointed at a 1024×1024 image,
- * so previews were cropped.
- */
-export default async function OpengraphImage() {
-  const config = getSiteConfig();
-
-  // Take a couple from each core category so the card reads as a spread
-  // rather than six backend libraries in a row.
-  const highlights = (["backend", "cloud", "ai-ml"] as const).flatMap(
-    (category) =>
-      config.skills
-        .filter((skill) => skill.category === category)
-        .slice(0, 2)
-        .map((skill) => skill.name)
-  );
-
+export default function OpenGraphImage() {
   return new ImageResponse(
     (
       <div
@@ -31,86 +13,50 @@ export default async function OpengraphImage() {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "space-between",
-          padding: 72,
-          background: "linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%)",
-          color: "white",
+          justifyContent: "center",
+          padding: "80px 90px",
+          background: "radial-gradient(circle at 85% 15%, #312e81 0%, #0b1120 55%)",
+          color: "#f1f5f9",
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 68,
-              height: 68,
-              borderRadius: 20,
-              background: "linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)",
-              fontSize: 30,
-              fontWeight: 700,
-            }}
-          >
-            DK
-          </div>
-          <div
-            style={{
-              display: "flex",
-              fontSize: 22,
-              color: "#93c5fd",
-              letterSpacing: 2,
-            }}
-          >
-            {config.contact.location.toUpperCase()}
-          </div>
+        <div
+          style={{
+            display: "flex",
+            fontSize: 92,
+            fontWeight: 800,
+            letterSpacing: -3,
+            backgroundImage: "linear-gradient(90deg, #60a5fa, #c084fc)",
+            backgroundClip: "text",
+            color: "transparent",
+          }}
+        >
+          Daniel Koryat
         </div>
-
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div
-            style={{
-              display: "flex",
-              fontSize: 82,
-              fontWeight: 700,
-              letterSpacing: -2,
-              lineHeight: 1.05,
-            }}
-          >
-            {config.name}
-          </div>
-          <div
-            style={{
-              display: "flex",
-              marginTop: 18,
-              fontSize: 36,
-              color: "#c7d2fe",
-              lineHeight: 1.3,
-            }}
-          >
-            {config.title}
-          </div>
+        <div style={{ display: "flex", marginTop: 18, fontSize: 44, fontWeight: 600 }}>Backend Engineer · AI Systems</div>
+        <div style={{ display: "flex", marginTop: 26, fontSize: 30, color: "#94a3b8" }}>
+          Production RAG, LLM integration and real-time services on AWS
         </div>
-
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-          {highlights.map((name) => (
+        <div style={{ display: "flex", gap: 14, marginTop: 56 }}>
+          {["Python", "FastAPI", "RAG", "AWS", "Terraform"].map((tag) => (
             <div
-              key={name}
+              key={tag}
               style={{
                 display: "flex",
                 padding: "10px 22px",
-                borderRadius: 999,
-                border: "1px solid rgba(147,197,253,0.35)",
-                background: "rgba(59,130,246,0.14)",
-                fontSize: 24,
-                color: "#dbeafe",
+                borderRadius: 14,
+                fontSize: 26,
+                background: "rgba(59,130,246,0.15)",
+                color: "#bfdbfe",
+                border: "1px solid rgba(96,165,250,0.35)",
               }}
             >
-              {name}
+              {tag}
             </div>
           ))}
         </div>
       </div>
     ),
-    size
+    size,
   );
 }

@@ -1,92 +1,88 @@
-# Hey, I'm Daniel 👋
+# danielkoryat.com
 
-Welcome to my personal website! I'm a backend developer with professional experience building AI-powered systems and scalable microservices. Currently, I work at Sidekick Platform, focusing on modern cloud and AI infrastructure.
+Personal site of Daniel Koryat: backend engineer building production AI systems.
+A single page: what I do, selected production work, experience, skills, side projects and contact.
+The résumé (PDF and Word) carries the full detail; the site stays short on purpose.
 
----
+## Stack
 
-## About This Project
+- Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4
+- Fully static: every page is prerendered at build time. Client JavaScript only runs the header
+  (menu, active section), the theme toggle, scroll reveals and the copy-email button.
+- Motion (floating badges, the portrait ring, scroll reveals) is CSS only and switched off for
+  visitors who ask for reduced motion. Content stays visible without JavaScript.
+- Icons from `lucide-react`; GitHub and LinkedIn marks are inline SVG in `components/icons.tsx`.
+- Hosted on Vercel. Speed Insights reports Core Web Vitals from real visits.
+- No forms, no API routes, no third-party scripts or images. A strict Content Security
+  Policy and other security headers are set in `next.config.ts`.
 
-This website is more than just a portfolio—it's a full-stack, production-grade template for anyone who wants to self-host their own personal website on their own server. The architecture is designed for reliability, scalability, and easy DevOps automation.
+## Layout
 
-### Tech Stack & Architecture
+```
+app/                     pages, metadata, icons, Open Graph images, robots.txt, sitemap.xml
+  page.tsx               the home page: hero, what I do, work, experience, projects, skills,
+                         certificates and courses, contact
+components/              header, footer, section heading, theme, scroll reveal, copy email, icons
+content/
+  site.ts                name, intro, links, navigation
+  profile.ts             hero stats, focus areas, work, experience, skills, projects, certificates
+public/
+  Daniel_Koryat_Resume.pdf / .docx
+  images/                portrait (320 and 640 px) and project screenshots, WebP and JPEG
+tests/site.spec.ts       Playwright end-to-end and accessibility tests
+```
 
-- **Frontend & Backend:** Next.js 14 (App Router, TypeScript)
-- **Styling:** TailwindCSS with HSL design tokens, Framer Motion for animations
-- **Images:** `next/image` with sharp, serving AVIF/WebP
-- **Email:** Nodemailer (contact form, no third-party SaaS required)
-- **Spam & abuse:** reCAPTCHA v2 + Upstash sliding-window rate limiting
-- **Data:** JSON-based CMS (easy to edit, no database needed)
-- **Containerization:** Docker & Docker Compose
-- **Web Server:** Nginx (reverse proxy, blue/green deployment)
-- **Deployment:** `scripts/deploy-blue-green.sh`, run on the server (no CI
-  workflow is currently wired up — pushing to `main` does not deploy on its own)
-- **Cloudflare Tunnel:** For secure public access (no open ports required)
+## Editing content
 
----
+All text lives in `content/`. Every professional claim is taken from Daniel's verified career
+record and uses its approved public wording. Production results, local benchmarks and prototypes
+are labelled differently. Keep it that way:
 
-## Getting Started
+- do not add metrics, titles, employers or projects that are not in the career record;
+- do not name the client, customers, models or internal systems;
+- mark anything that is not in production as a prototype or a local benchmark.
+
+Keep it short: three or four items per section. Detail belongs in the résumé.
+
+## Résumé
+
+The PDF and DOCX in `public/` are Daniel's general (`default`) résumé from the career workspace builder
+(`scripts/build_resumes_v2.py`), built with the confirmed title "Software Engineer, 1 2 3 Completed"
+into `outputs/website_2026-12-15/`. When the résumé changes, rebuild it the same way and copy both files
+here; keep the file names.
+
+Old links (`/api/resume`, `/resume`, `/cv`) redirect to the PDF, and old `/work/...` case-study
+links redirect to the work section.
+
+## Development
 
 ```bash
 npm install
-cp .env.example .env.local   # then fill in the values you need
-npm run dev
+npm run dev          # http://localhost:3000
+npm test             # type-check and lint
+npm run build
+npm run test:e2e     # run after `npm run build`; starts `next start` on port 3100
 ```
 
-The site runs without any environment variables — the contact form disables
-its reCAPTCHA widget and rate limiting logs a warning and steps aside. See
-[`.env.example`](.env.example) for what each variable does.
+The end-to-end tests run in desktop and mobile viewports with the installed Chrome. To use
+Playwright's bundled Chromium instead, run `npx playwright install chromium` and set
+`PW_CHANNEL=""`. They check:
 
-Useful scripts:
+- the page loads without console errors or horizontal overflow, with a single `h1`;
+- axe (WCAG 2.2 AA and best practices) finds no violations, in light and dark themes;
+- every internal link and anchor resolves, and old links redirect;
+- scroll-reveal content becomes visible, and is visible at once with reduced motion;
+- the nav highlights the section in view;
+- the résumé downloads with the right content type;
+- the theme toggle, mobile menu and skip link work;
+- metadata, structured data, robots.txt, sitemap.xml and the security headers are correct;
+- no confidential or retired claims appear on the page.
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Local dev server |
-| `npm run build` | Production build (`output: standalone`) |
-| `npm run test` | Type-check + lint |
+## Deployment
 
----
+Pushing to `main` deploys to Vercel. The only environment variable is the optional
+`NEXT_PUBLIC_SITE_URL` (defaults to `https://danielkoryat.com`). The variables used by the old
+contact form (SMTP, reCAPTCHA, Upstash) are no longer read and can be removed from the Vercel
+project.
 
-## Content Management
-
-All copy lives in [`data/site-config.json`](data/site-config.json) and is typed
-by [`types/index.ts`](types/index.ts). Edit the JSON, push, and the CI/CD
-pipeline deploys it — no component changes needed.
-
-### What you can edit
-
-| Key | Purpose |
-| --- | --- |
-| `name`, `title`, `intro` | Hero copy |
-| `avatar` | Path to your portrait under `public/`. Falls back to a monogram if the file is missing. |
-| `availability` | Optional green status pill in the hero. Omit the key to hide it. |
-| `siteUrl` | Canonical origin for metadata, sitemap and JSON-LD |
-| `skills` | Grouped by `category`, drives the filterable skills grid |
-| `experience` | Timeline entries; `current: true` adds the "Current" badge |
-| `education` | Degrees and certifications (dates optional) |
-
-### Adding your photo
-
-Drop a square portrait at `public/daniel.jpg` (roughly 800×800 is plenty) and
-it appears in the hero automatically. To use a different filename, point
-`avatar` in `site-config.json` at it. If the file is absent the site renders a
-gradient monogram instead, so nothing breaks either way.
-
----
-
-## SEO
-
-Handled by Next.js file conventions — no manual asset management:
-
-- `app/icon.tsx` — generated favicon
-- `app/opengraph-image.tsx` — generated 1200×630 link-preview card
-- `app/sitemap.ts` / `app/robots.ts` — generated `sitemap.xml` and `robots.txt`
-- `app/layout.tsx` — schema.org `Person` JSON-LD, built from `site-config.json`
-
----
-
-## Questions or Want to Connect?
-
-- [LinkedIn](https://www.linkedin.com/in/daniel-koryat)
-- [GitHub](https://github.com/danielkoryat)
-
-Feel free to fork, star, or open an issue if you have questions or want to contribute!
+`public/google6dbd0d502889106e.html` is the Google Search Console verification file. Keep it.

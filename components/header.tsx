@@ -1,257 +1,165 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
-import { ThemeToggle } from "./theme-toggle";
-import { Button } from "./ui/button";
-
-const navItems = [
-  { name: "Skills", href: "#skills" },
-  { name: "Experience", href: "#experience" },
-  { name: "Contact", href: "#contact" },
-];
+import { Download, Menu, X } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { nav, site } from "@/content/site";
+import { ThemeToggle } from "./theme";
 
 export function Header() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState<string>("");
-  const panelRef = useRef<HTMLDivElement>(null);
-  const toggleRef = useRef<HTMLButtonElement>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState<string>("");
+  const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
 
-  // Shrink/frost the bar once the page has scrolled past the hero top.
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 24);
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Scroll spy: highlight whichever section currently owns the viewport.
+  // Highlight the section currently in view: the last one whose top has
+  // passed 40% of the viewport. Nothing is highlighted over the hero.
   useEffect(() => {
-    const sections = navItems
-      .map((item) => document.querySelector<HTMLElement>(item.href))
-      .filter((el): el is HTMLElement => el !== null);
-
-    if (sections.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-
-        if (visible) setActiveSection(`#${visible.target.id}`);
-      },
-      // Bias the band toward the upper half so a section registers as active
-      // roughly when it fills the screen.
-      { rootMargin: "-20% 0px -60% 0px", threshold: [0.1, 0.5, 1] }
-    );
-
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, []);
-
-  // Close the drawer on Escape or an outside click, and lock body scroll while
-  // it is open. The toggle button is excluded from the outside-click check so
-  // that tapping it closes the menu instead of closing-then-reopening it.
-  useEffect(() => {
-    if (!isMobileMenuOpen) return;
-
-    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
-      const target = event.target as Node;
-      if (panelRef.current?.contains(target)) return;
-      if (toggleRef.current?.contains(target)) return;
-      setIsMobileMenuOpen(false);
+    const ids = nav.map((item) => item.href.split("#")[1]);
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = window.innerHeight * 0.4;
+      let current = "";
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= line) current = id;
+      }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = ids[ids.length - 1];
+      setActive(current);
     };
-
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsMobileMenuOpen(false);
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
     };
-
-    document.addEventListener("mousedown", handlePointerDown);
-    document.addEventListener("keydown", handleEscape);
-
-    // Preserve the scroll position: `position: fixed` on body would reset it.
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
     return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
-      document.removeEventListener("keydown", handleEscape);
-      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(frame);
     };
-  }, [isMobileMenuOpen]);
-
-  const scrollToSection = useCallback((href: string) => {
-    setIsMobileMenuOpen(false);
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth", block: "start" });
-      // Move keyboard focus with the viewport so tab order follows the jump.
-      (element as HTMLElement).setAttribute("tabindex", "-1");
-      (element as HTMLElement).focus({ preventScroll: true });
-    }
   }, []);
 
-  const handleLogoClick = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    setIsMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        menuButton.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const solid = scrolled || open;
 
   return (
-    <>
-      <motion.header
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-        className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
-          isScrolled
-            ? "border-b border-gray-200/70 bg-white/80 shadow-sm backdrop-blur-md dark:border-gray-800/70 dark:bg-gray-950/80"
-            : "border-b border-transparent bg-transparent"
-        }`}
-      >
-        <div className="container-width section-padding">
-          <div className="flex h-16 items-center justify-between">
-            <motion.div whileHover={{ scale: 1.03 }} className="flex-shrink-0">
-              <a
-                href="#"
-                className="block py-2 text-xl font-bold gradient-text"
-                onClick={handleLogoClick}
-                aria-label="Go to top of page"
-              >
-                Daniel Koryat
-              </a>
-            </motion.div>
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
+        solid
+          ? "border-b border-slate-200/70 bg-white/80 backdrop-blur-lg dark:border-slate-800/70 dark:bg-ink-900/80"
+          : "border-b border-transparent"
+      }`}
+    >
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <Link href="/" className="text-lg font-bold tracking-tight">
+          <span className="gradient-text">{site.name}</span>
+        </Link>
 
-            <nav
-              className="hidden items-center gap-1 md:flex"
-              aria-label="Main navigation"
-            >
-              {navItems.map((item) => {
-                const isActive = activeSection === item.href;
-                return (
-                  <button
-                    key={item.name}
-                    onClick={() => scrollToSection(item.href)}
-                    aria-current={isActive ? "true" : undefined}
-                    className={`relative rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+        <nav aria-label="Main" className="hidden lg:block">
+          <ul className="flex items-center gap-1">
+            {nav.map((item) => {
+              const id = item.href.split("#")[1];
+              const isActive = active === id;
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={isActive ? "location" : undefined}
+                    className={`relative rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                       isActive
                         ? "text-blue-600 dark:text-blue-400"
-                        : "text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
+                        : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
                     }`}
                   >
-                    {item.name}
-                    {isActive && (
-                      <motion.span
-                        layoutId="nav-underline"
-                        className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-gradient-to-r from-blue-600 to-purple-600"
-                        transition={{
-                          type: "spring",
-                          stiffness: 350,
-                          damping: 30,
-                        }}
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-
-            <div className="flex items-center gap-2">
-              <ThemeToggle />
-              <Button
-                onClick={() => scrollToSection("#contact")}
-                size="sm"
-                className="hidden sm:inline-flex"
-              >
-                Get in Touch
-              </Button>
-
-              <button
-                ref={toggleRef}
-                onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-                className="touch-target rounded-lg text-gray-700 transition-colors hover:text-blue-600 dark:text-gray-300 dark:hover:text-blue-400 md:hidden"
-                aria-label={
-                  isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"
-                }
-                aria-expanded={isMobileMenuOpen}
-                aria-controls="mobile-menu"
-              >
-                {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-              </button>
-            </div>
-          </div>
-        </div>
-      </motion.header>
-
-      {/* Drawer sits above the header (z-50 vs z-40) so the scrim covers it. */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm md:hidden"
-          >
-            <motion.div
-              ref={panelRef}
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "spring", damping: 28, stiffness: 260 }}
-              className="absolute right-0 top-0 flex h-full w-80 max-w-[85vw] flex-col bg-white shadow-2xl dark:bg-gray-950"
-              id="mobile-menu"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Navigation menu"
-            >
-              <div className="flex h-16 items-center justify-end px-4">
-                <button
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="touch-target rounded-lg text-gray-600 dark:text-gray-400"
-                  aria-label="Close navigation menu"
-                >
-                  <X size={22} />
-                </button>
-              </div>
-
-              <nav className="flex-1 px-4 py-2" aria-label="Mobile navigation">
-                <div className="space-y-1">
-                  {navItems.map((item, index) => (
-                    <motion.button
-                      key={item.name}
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: index * 0.05 }}
-                      onClick={() => scrollToSection(item.href)}
-                      className={`w-full rounded-lg px-4 py-3.5 text-left text-lg font-medium transition-colors ${
-                        activeSection === item.href
-                          ? "bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400"
-                          : "text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-900"
+                    {item.label}
+                    <span
+                      aria-hidden="true"
+                      className={`absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-linear-to-r from-blue-500 to-purple-500 transition-opacity ${
+                        isActive ? "opacity-100" : "opacity-0"
                       }`}
-                    >
-                      {item.name}
-                    </motion.button>
-                  ))}
-                </div>
-              </nav>
+                    />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
 
-              <div className="border-t border-gray-200 p-6 dark:border-gray-800">
-                <Button
-                  onClick={() => scrollToSection("#contact")}
-                  className="w-full"
-                  size="lg"
-                >
-                  Get in Touch
-                </Button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <a
+            href={site.resumePdf}
+            download
+            className="hidden items-center gap-2 rounded-xl bg-linear-to-r from-blue-600 to-purple-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:brightness-110 sm:inline-flex"
+          >
+            <Download className="size-4" aria-hidden="true" />
+            Résumé
+          </a>
+          <button
+            ref={menuButton}
+            type="button"
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            onClick={() => setOpen((value) => !value)}
+            className="inline-flex size-10 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 lg:hidden dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            {open ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
+            <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+          </button>
+        </div>
+      </div>
+
+      <nav
+        id="mobile-nav"
+        aria-label="Main"
+        hidden={!open}
+        className="border-t border-slate-200/70 bg-white/95 backdrop-blur-lg lg:hidden dark:border-slate-800/70 dark:bg-ink-900/95"
+      >
+        <ul className="mx-auto max-w-7xl space-y-1 px-4 py-3 sm:px-6">
+          {nav.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                onClick={() => setOpen(false)}
+                className="block rounded-lg px-3 py-3 text-base font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                {item.label}
+              </Link>
+            </li>
+          ))}
+          <li className="pt-2 sm:hidden">
+            <a
+              href={site.resumePdf}
+              download
+              onClick={() => setOpen(false)}
+              className="flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-blue-600 to-purple-600 px-4 py-3 text-base font-semibold text-white"
+            >
+              <Download className="size-4" aria-hidden="true" />
+              Download résumé
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </header>
   );
 }

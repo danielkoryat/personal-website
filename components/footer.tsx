@@ -1,69 +1,47 @@
-"use client";
+import { ArrowUp, Mail } from "lucide-react";
+import { site } from "@/content/site";
+import { GitHubIcon, LinkedInIcon } from "./icons";
 
-import { Github, Linkedin, Mail, ArrowUp } from "lucide-react";
-import { getSiteConfig } from "@/lib/utils";
+const iconLink =
+  "inline-flex size-10 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white";
 
 export function Footer() {
-  const config = getSiteConfig();
-  const year = new Date().getFullYear();
-
   return (
-    <footer className="border-t border-gray-200 bg-white py-10 dark:border-gray-800 dark:bg-gray-950">
-      <div className="container-width section-padding">
+    <footer className="border-t border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-ink-950">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center justify-between gap-6 sm:flex-row">
           <div className="text-center sm:text-left">
-            <p className="text-base font-bold gradient-text">{config.name}</p>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              {config.title}
+            <p className="text-lg font-bold">
+              <span className="gradient-text">{site.name}</span>
             </p>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{site.role}</p>
           </div>
-
-          <div className="flex items-center gap-2">
-            <a
-              href={`mailto:${config.contact.email}`}
-              className="touch-target rounded-lg text-gray-500 transition-colors hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400"
-              aria-label="Email Daniel"
-            >
-              <Mail className="h-5 w-5" />
-            </a>
-            {config.contact.githubUrl && (
-              <a
-                href={config.contact.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="touch-target rounded-lg text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-                aria-label="GitHub profile"
-              >
-                <Github className="h-5 w-5" />
+          <ul className="flex items-center gap-1">
+            <li>
+              <a href={`mailto:${site.email}`} className={iconLink} aria-label="Email">
+                <Mail className="size-5" aria-hidden="true" />
               </a>
-            )}
-            {config.contact.linkedinUrl && (
-              <a
-                href={config.contact.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="touch-target rounded-lg text-gray-500 transition-colors hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400"
-                aria-label="LinkedIn profile"
-              >
-                <Linkedin className="h-5 w-5" />
+            </li>
+            <li>
+              <a href={site.github} className={iconLink} aria-label="GitHub" rel="me noopener">
+                <GitHubIcon className="size-5" />
               </a>
-            )}
-            <button
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="touch-target rounded-lg text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-              aria-label="Back to top"
-            >
-              <ArrowUp className="h-5 w-5" />
-            </button>
-          </div>
+            </li>
+            <li>
+              <a href={site.linkedin} className={iconLink} aria-label="LinkedIn" rel="me noopener">
+                <LinkedInIcon className="size-5" />
+              </a>
+            </li>
+            <li>
+              <a href="#top" className={iconLink} aria-label="Back to top">
+                <ArrowUp className="size-5" aria-hidden="true" />
+              </a>
+            </li>
+          </ul>
         </div>
-
-        <div className="mt-8 border-t border-gray-200 pt-6 text-center dark:border-gray-800">
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            © {year} {config.name}. Built with Next.js and Tailwind, self-hosted
-            with Docker.
-          </p>
-        </div>
+        <p className="mt-8 border-t border-slate-200 pt-6 text-center text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
+          © {new Date().getFullYear()} {site.name}. Built with Next.js and Tailwind CSS.
+        </p>
       </div>
     </footer>
   );

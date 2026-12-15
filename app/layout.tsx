@@ -1,151 +1,96 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
-import "./globals.css";
-import { ThemeProvider } from "@/components/theme-provider";
+import { Inter } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { getSiteConfig, SITE_URL } from "@/lib/utils";
+import { Footer } from "@/components/footer";
+import { Header } from "@/components/header";
+import { themeScript } from "@/components/theme-script";
+import { RevealObserver } from "@/components/reveal";
+import { experience } from "@/content/profile";
+import { site } from "@/content/site";
+import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-});
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-});
-
-const config = getSiteConfig();
+export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  title: { default: site.title, template: `%s Â· ${site.name}` },
+  description: site.description,
+  applicationName: site.name,
+  authors: [{ name: site.name, url: site.url }],
+  creator: site.name,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "profile",
+    url: "/",
+    siteName: site.name,
+    title: site.title,
+    description: site.description,
+    locale: "en_US",
+    firstName: "Daniel",
+    lastName: "Koryat",
+  },
+  twitter: { card: "summary_large_image", title: site.title, description: site.description },
+  robots: { index: true, follow: true },
+  formatDetection: { telephone: false, email: false, address: false },
+};
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  // Pinch-zoom stays enabled: locking it fails WCAG 1.4.4 and hurts anyone
-  // who needs to magnify text.
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#030712" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1120" },
   ],
 };
 
-const pageTitle = `${config.name} — ${config.title}`;
-
-export const metadata: Metadata = {
-  // Required so relative OG/Twitter image paths resolve to absolute URLs.
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: pageTitle,
-    template: `%s | ${config.name}`,
-  },
-  description: config.description,
-  keywords: [
-    "Backend Developer",
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  url: site.url,
+  image: `${site.url}/images/daniel-koryat-640.jpg`,
+  jobTitle: experience.role,
+  worksFor: { "@type": "Organization", name: experience.company },
+  description: site.description,
+  email: `mailto:${site.email}`,
+  sameAs: [site.linkedin, site.github],
+  knowsAbout: [
     "Python",
     "FastAPI",
-    "AWS",
-    "AI/ML",
-    "Microservices",
+    "Retrieval-augmented generation",
+    "Hybrid search",
+    "LLM integration",
+    "Amazon Web Services",
     "Terraform",
-    "Toronto",
-    config.name,
+    "Kafka",
+    "Redis",
+    "MongoDB",
   ],
-  authors: [{ name: config.name, url: SITE_URL }],
-  creator: config.name,
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    type: "profile",
-    locale: "en_US",
-    url: SITE_URL,
-    title: pageTitle,
-    description: config.description,
-    siteName: `${config.name} — Portfolio`,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: pageTitle,
-    description: config.description,
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large" },
-  },
-  verification: {
-    google: "google6dbd0d502889106e",
-  },
 };
 
-/**
- * schema.org Person markup, so search engines and AI crawlers can read the
- * role, employer and profile links rather than inferring them from prose.
- */
-function personJsonLd() {
-  const currentRole = config.experience.find((job) => job.current);
-
-  return {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: config.name,
-    url: SITE_URL,
-    jobTitle: currentRole?.title ?? config.title,
-    description: config.description,
-    email: `mailto:${config.contact.email}`,
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: config.contact.location,
-    },
-    ...(currentRole
-      ? {
-          worksFor: { "@type": "Organization", name: currentRole.company },
-        }
-      : {}),
-    knowsAbout: config.skills
-      .filter((skill) => skill.category !== "languages")
-      .map((skill) => skill.name),
-    alumniOf: config.education.map((edu) => ({
-      "@type": "EducationalOrganization",
-      name: edu.institution,
-    })),
-    sameAs: [config.contact.githubUrl, config.contact.linkedinUrl].filter(
-      Boolean
-    ),
-  };
-}
-
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${inter.variable} ${jetbrainsMono.variable}`}
-    >
-      <body className="font-sans">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd()) }}
-        />
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body id="top" className="min-h-dvh font-sans antialiased">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-blue-600 focus:px-4 focus:py-2 focus:text-white"
+          className="sr-only z-[60] rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
         >
           Skip to content
         </a>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
+        <Header />
+        <main id="main" tabIndex={-1} className="outline-none">
           {children}
-        </ThemeProvider>
+        </main>
+        <Footer />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c") }}
+        />
+        <RevealObserver />
         <SpeedInsights />
       </body>
     </html>
