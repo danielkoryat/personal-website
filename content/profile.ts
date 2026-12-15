@@ -167,6 +167,8 @@ export type Project = {
   name: string;
   tagline: string;
   text: string;
+  /** Optional short points shown under the text. */
+  highlights?: string[];
   /** Path without extension; .webp and .jpg versions exist. */
   image: string;
   imageAlt: string;
@@ -180,6 +182,11 @@ export const projects: Project[] = [
     name: "pdf2epub",
     tagline: "PDF books to Kindle-ready e-books",
     text: "Converts born-digital and scanned PDFs into EPUB, built for Hebrew and English. Layout analysis with Docling, OCR with Tesseract, Google sign-in and sandboxed conversion workers.",
+    highlights: [
+      "AI tools: translate a book into Hebrew, fix the OCR errors of a scanned Hebrew book, or modernize old Hebrew. Each paragraph is checked before it is kept.",
+      "Audiobooks read by Gemini's voices, with chapter marks.",
+      "Users add their own free API key, stored encrypted. When a free tier's limit runs out, the book pauses and continues when the limit resets.",
+    ],
     image: "/images/project-pdf2epub",
     imageAlt: "pdf2epub home page: Turn your PDF books into e-books, with sign-in and guest options",
     tags: ["Python", "FastAPI", "Docling", "Tesseract", "Docker"],

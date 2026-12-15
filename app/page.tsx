@@ -499,7 +499,19 @@ function Projects() {
               <div className="flex flex-1 flex-col p-6 sm:p-7">
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white">{project.name}</h3>
                 <p className="mt-1 font-medium text-blue-700 dark:text-blue-400">{project.tagline}</p>
-                <p className="mt-3 flex-1 leading-relaxed text-slate-600 dark:text-slate-300">{project.text}</p>
+                <div className="mt-3 flex-1">
+                  <p className="leading-relaxed text-slate-600 dark:text-slate-300">{project.text}</p>
+                  {project.highlights && (
+                    <ul className="mt-3 space-y-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                      {project.highlights.map((point) => (
+                        <li key={point} className="flex gap-2">
+                          <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-blue-500" />
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
                 <div className="mt-5">
                   <Chips items={project.tags} label={`${project.name} technologies`} />
                 </div>
