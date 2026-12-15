@@ -181,7 +181,7 @@ export const projects: Project[] = [
     tagline: "PDF books to Kindle-ready e-books",
     text: "Converts born-digital and scanned PDFs into EPUB, built for Hebrew and English. Layout analysis with Docling, OCR with Tesseract, Google sign-in and sandboxed conversion workers.",
     image: "/images/project-pdf2epub",
-    imageAlt: "pdf2epub sign-in page: Turn your PDF books into e-books",
+    imageAlt: "pdf2epub home page: Turn your PDF books into e-books, with sign-in and guest options",
     tags: ["Python", "FastAPI", "Docling", "Tesseract", "Docker"],
     live: "https://pdf2epub.danielkoryat.com/",
     code: "https://github.com/danielkoryat/pdf2epub",
