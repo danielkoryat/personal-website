@@ -181,17 +181,17 @@ export const projects: Project[] = [
   {
     name: "Retold",
     tagline: "An AI toolkit for books",
-    text: "Fixes the OCR errors of scanned books, translates whole books into Hebrew and turns them into audiobooks, with clean EPUB export for Kindle. Built for Hebrew and English. Formerly pdf2epub.",
+    text: "Fixes the OCR errors of scanned books, translates whole books into Hebrew and turns them into audiobooks, with clean EPUB export for Kindle. Built for Hebrew and English.",
     highlights: [
       "OCR correction, translation and Hebrew modernization through free LLM providers in fallback order. Each paragraph is checked before it is kept.",
       "Audiobooks as M4B files with chapter marks, read by Gemini's or open-source voices.",
       "Users add their own free API key, stored encrypted. When a free tier's limit runs out, the book pauses and continues when the limit resets.",
     ],
     image: "/images/project-pdf2epub",
-    imageAlt: "Retold home page: a scanned Hebrew page turning into an e-reader page, with sign-in and guest options",
+    imageAlt: "Retold home page: a scanned book page turned into a Hebrew translation, fixed scan errors and an audiobook",
     tags: ["Python", "FastAPI", "LLM APIs", "Docling", "Tesseract", "Docker"],
     live: "https://pdf2epub.danielkoryat.com/",
-    code: "https://github.com/danielkoryat/pdf2epub",
+    code: "https://github.com/danielkoryat/retold",
   },
   {
     name: "Hakladaivrit",
