@@ -190,7 +190,7 @@ export const projects: Project[] = [
     image: "/images/project-pdf2epub",
     imageAlt: "Retold home page: a scanned book page turned into a Hebrew translation, fixed scan errors and an audiobook",
     tags: ["Python", "FastAPI", "LLM APIs", "Docling", "Tesseract", "Docker"],
-    live: "https://pdf2epub.danielkoryat.com/",
+    live: "https://retold.danielkoryat.com/",
     code: "https://github.com/danielkoryat/retold",
   },
   {
